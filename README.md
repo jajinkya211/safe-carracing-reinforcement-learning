@@ -446,7 +446,7 @@ If you use this code in your research, please cite:
 ```bibtex
 @software{safe_carracing_2024,
   title = {Safe Reinforcement Learning with Action Shields for CarRacing},
-  author = {Your Name},
+  author = {Ajinkya Jadhav},
   year = {2024},
   url = {https://github.com/jajinkya211/safe-carracing-rl}
 }
