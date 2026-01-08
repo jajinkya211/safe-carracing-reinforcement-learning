@@ -1,0 +1,48 @@
+# Baseline PPO Configuration
+# Standard PPO training without safety constraints
+
+# Training parameters
+training:
+  total_timesteps: 5000000  # 5M steps for medium fidelity (change to 1M for quick tests)
+  learning_rate: 0.0003
+  n_steps: 2048  # Steps per environment per update
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  ent_coef: 0.01  # Entropy coefficient for exploration
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+# Policy network
+policy:
+  policy_type: "CnnPolicy"
+  features_extractor_class: null  # Use default CNN
+  activation_fn: "relu"
+  net_arch: null  # Use default [dict(pi=[64], vf=[64])]
+  normalize_images: true
+
+# Environment
+environment:
+  env_id: "CarRacing-v3"
+  n_envs: 4  # Parallel environments (reduce if OOM)
+  frame_stack: 4  # Stack last N frames
+  max_episode_steps: 1000
+  reward_threshold: 900
+
+# Logging and saving
+logging:
+  log_interval: 10  # Log every N updates
+  save_freq: 100000  # Save model every N steps
+  eval_freq: 50000  # Evaluate every N steps
+  eval_episodes: 10
+  tensorboard_log: "./logs/baseline"
+  save_path: "./models/baseline_ppo"
+
+# Device (auto-detected, do not change)
+device: "auto"  # Will use cuda > mps > cpu
+
+# Random seed
+seed: 42

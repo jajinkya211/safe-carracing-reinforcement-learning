@@ -1,0 +1,103 @@
+# Safe PPO Configuration
+# PPO training with Action Shield safety layer
+
+# Training parameters (same as baseline)
+training:
+  total_timesteps: 5000000
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 64
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  ent_coef: 0.01
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+
+# Policy network (same as baseline)
+policy:
+  policy_type: "CnnPolicy"
+  features_extractor_class: null
+  activation_fn: "relu"
+  net_arch: null
+  normalize_images: true
+
+# Environment (same as baseline)
+environment:
+  env_id: "CarRacing-v3"
+  n_envs: 4
+  frame_stack: 4
+  max_episode_steps: 1000
+  reward_threshold: 900
+
+# ==================== ACTION SHIELD SETTINGS ====================
+# Safety layer that overrides unsafe actions
+
+action_shield:
+  enabled: true
+  mode: "medium"  # Options: "loose", "medium", "strict"
+  log_interventions: true
+
+  # Off-track detection
+  offtrack_detection:
+    enabled: true
+    penalty_multiplier: 10.0  # Reward penalty for off-track
+    grass_rgb_threshold: [100, 200, 100]  # RGB values for grass detection
+    intervention_strength: 0.8  # How much to override (0=none, 1=full)
+
+  # Steering jerk limit (prevents oscillations)
+  steering_jerk:
+    enabled: true
+    max_jerk: 0.5  # Maximum change in steering per step
+    # loose: 0.7, medium: 0.5, strict: 0.3
+    smoothing_factor: 0.2  # Smooth steering transitions
+
+  # Lateral acceleration limit (prevents dangerous cornering)
+  lateral_acceleration:
+    enabled: true
+    max_lateral_accel: 5.0  # m/s^2 (approximate)
+    # loose: 7.0, medium: 5.0, strict: 3.0
+    speed_steering_coupling: true  # Reduce allowed steering at high speed
+
+  # Emergency brake (extreme situations)
+  emergency_brake:
+    enabled: true
+    trigger_threshold: 0.9  # Confidence threshold for emergency
+    brake_strength: 0.5
+
+# Shield mode presets
+shield_presets:
+  loose:
+    steering_jerk: 0.7
+    max_lateral_accel: 7.0
+    intervention_strength: 0.5
+  
+  medium:
+    steering_jerk: 0.5
+    max_lateral_accel: 5.0
+    intervention_strength: 0.8
+  
+  strict:
+    steering_jerk: 0.3
+    max_lateral_accel: 3.0
+    intervention_strength: 1.0
+
+# Logging and saving
+logging:
+  log_interval: 10
+  save_freq: 100000
+  eval_freq: 50000
+  eval_episodes: 10
+  tensorboard_log: "./logs/safe"
+  save_path: "./models/safe_ppo"
+  # Additional shield-specific logs
+  log_shield_interventions: true
+  intervention_log_path: "./logs/safe/interventions.csv"
+
+# Device (auto-detected)
+device: "auto"
+
+# Random seed
+seed: 42

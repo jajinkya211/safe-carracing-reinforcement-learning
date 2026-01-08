@@ -1,0 +1,28 @@
+# Core RL and Environment
+gymnasium
+stable-baselines3
+sb3-contrib
+
+# Deep Learning (PyTorch)
+torch
+torchvision
+
+# Scientific Computing
+numpy
+scipy
+
+# Visualization
+matplotlib
+seaborn
+tensorboard
+
+# Configuration and Logging
+pyyaml
+pandas
+
+# Image Processing (for CarRacing)
+pillow
+opencv-python
+
+# Utilities
+tqdm

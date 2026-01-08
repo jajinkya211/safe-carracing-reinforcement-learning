@@ -1,0 +1,181 @@
+# Evaluation Configuration
+# Settings for comparing baseline vs safe PPO
+
+# Models to evaluate
+models:
+  baseline:
+    path: "./models/baseline_ppo.zip"
+    name: "Baseline PPO"
+    color: "#3498db"  # Blue
+  
+  safe_loose:
+    path: "./models/safe_ppo_loose.zip"
+    name: "Safe PPO (Loose)"
+    color: "#2ecc71"  # Green
+  
+  safe_medium:
+    path: "./models/safe_ppo_medium.zip"
+    name: "Safe PPO (Medium)"
+    color: "#f39c12"  # Orange
+  
+  safe_strict:
+    path: "./models/safe_ppo_strict.zip"
+    name: "Safe PPO (Strict)"
+    color: "#e74c3c"  # Red
+
+# Evaluation protocol
+evaluation:
+  num_seeds: 5  # Statistical significance
+  episodes_per_seed: 10
+  max_episode_steps: 1000
+  deterministic: true  # Use deterministic policy for evaluation
+  render: false  # Set to true to visualize (slower)
+
+# Metrics to compute
+metrics:
+  # Performance metrics
+  episode_return:
+    enabled: true
+    higher_is_better: true
+  
+  track_completion:
+    enabled: true
+    higher_is_better: true
+    unit: "percentage"
+  
+  episode_length:
+    enabled: true
+    description: "Steps until termination"
+  
+  # Safety metrics
+  offtrack_percentage:
+    enabled: true
+    higher_is_better: false
+    description: "Percentage of episode spent off-track"
+  
+  offtrack_duration:
+    enabled: true
+    higher_is_better: false
+    unit: "steps"
+  
+  # Intervention metrics (for safe models only)
+  total_interventions:
+    enabled: true
+    description: "Total number of action overrides"
+  
+  interventions_per_episode:
+    enabled: true
+    description: "Average interventions per episode"
+  
+  intervention_by_type:
+    enabled: true
+    types: ["offtrack", "steering_jerk", "lateral_accel", "emergency"]
+  
+  # Stability metrics
+  steering_variance:
+    enabled: true
+    higher_is_better: false
+    description: "Variance of steering actions (lower = smoother)"
+  
+  steering_jerk_mean:
+    enabled: true
+    higher_is_better: false
+    description: "Mean absolute steering change per step"
+  
+  throttle_variance:
+    enabled: true
+    higher_is_better: false
+  
+  # Additional metrics
+  mean_speed:
+    enabled: true
+    description: "Average speed throughout episode"
+  
+  crashes:
+    enabled: true
+    higher_is_better: false
+    description: "Number of severe collisions"
+
+# Output settings
+output:
+  results_dir: "./results"
+  metrics_csv: "./results/metrics.csv"
+  plots_dir: "./results/plots"
+  
+  # Plot settings
+  plots:
+    training_curves:
+      enabled: true
+      filename: "training_curves.png"
+      dpi: 300
+    
+    performance_comparison:
+      enabled: true
+      filename: "performance_comparison.png"
+      metrics: ["episode_return", "track_completion"]
+    
+    safety_comparison:
+      enabled: true
+      filename: "safety_comparison.png"
+      metrics: ["offtrack_percentage", "steering_variance"]
+    
+    interventions:
+      enabled: true
+      filename: "interventions_analysis.png"
+    
+    tradeoff_curve:
+      enabled: true
+      filename: "safety_performance_tradeoff.png"
+      x_metric: "offtrack_percentage"
+      y_metric: "episode_return"
+    
+    ablation_study:
+      enabled: true
+      filename: "ablation_results.png"
+
+# Statistical analysis
+statistics:
+  confidence_interval: 0.95
+  significance_test: "mann_whitney"  # Options: "t_test", "mann_whitney", "wilcoxon"
+  multiple_comparisons_correction: "bonferroni"
+
+# Ablation studies
+ablation:
+  enabled: true
+  baseline_config: "safe_medium"  # Use medium shield as baseline
+  
+  experiments:
+    - name: "no_offtrack"
+      description: "Disable off-track detection"
+      modifications:
+        action_shield.offtrack_detection.enabled: false
+    
+    - name: "no_steering_jerk"
+      description: "Disable steering jerk limit"
+      modifications:
+        action_shield.steering_jerk.enabled: false
+    
+    - name: "no_lateral_accel"
+      description: "Disable lateral acceleration limit"
+      modifications:
+        action_shield.lateral_acceleration.enabled: false
+    
+    - name: "all_disabled"
+      description: "Disable all constraints (should match baseline)"
+      modifications:
+        action_shield.enabled: false
+
+# Hyperparameter sensitivity
+sensitivity:
+  enabled: true
+  parameter: "action_shield.steering_jerk.max_jerk"
+  values: [0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]
+  baseline_value: 0.5
+
+# Reproducibility
+random_seed: 42
+deterministic_pytorch: true
+
+# Computational resources
+parallel_evaluation: true
+num_workers: 4  # Parallel evaluation processes (adjust based on CPU cores)

@@ -1,0 +1,49 @@
+cat > .gitignore << 'EOF'
+# Virtual Environment
+venv/
+.venv/
+env/
+ENV/
+
+# Model Checkpoints (LARGE FILES)
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.h5
+models/
+checkpoints/
+saved_models/
+
+# Logs and Outputs
+logs/
+wandb/
+outputs/
+runs/
+tb_logs/
+
+# Data Files
+data/
+*.hdf5
+large_data/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.ipynb_checkpoints/
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Videos (if any)
+*.mp4
+*.avi
+*.mov
+EOF
